@@ -6,14 +6,13 @@ export function createLayerStack() {
     add(onClose) {
       const entry = { onClose };
       layers.push(entry);
-      return () => {
-        const index = layers.indexOf(entry);
-        if (index >= 0) layers.splice(index, 1);
-      };
+      return entry;
     },
-    isTop(entry) {
-      return layers[layers.length - 1] === entry;
+    remove(entry) {
+      const index = layers.indexOf(entry);
+      if (index >= 0) layers.splice(index, 1);
     },
+    isTop(entry) { return layers[layers.length - 1] === entry; },
     closeTop() {
       const top = layers[layers.length - 1];
       if (!top) return false;
@@ -34,13 +33,7 @@ export function tabWrapTarget(event, elements, activeElement) {
   if (event?.key !== 'Tab' || !elements?.length) return null;
   const first = elements[0];
   const last = elements[elements.length - 1];
-  if (event.shiftKey && activeElement === first) {
-    event.preventDefault();
-    return last;
-  }
-  if (!event.shiftKey && activeElement === last) {
-    event.preventDefault();
-    return first;
-  }
+  if (event.shiftKey && activeElement === first) { event.preventDefault(); return last; }
+  if (!event.shiftKey && activeElement === last) { event.preventDefault(); return first; }
   return null;
 }
