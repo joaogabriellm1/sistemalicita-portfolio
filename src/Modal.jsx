@@ -11,8 +11,7 @@ export function Modal({ title, children, onClose, footer, className = '' }) {
 
   useEffect(() => {
     const previousFocus = document.activeElement;
-    const entry = { onClose: () => closeRef.current?.() };
-    const removeLayer = layers.add(entry.onClose);
+    const entry = layers.add(() => closeRef.current?.());
     const onKeyDown = (event) => {
       if (event.key === 'Escape' && layers.isTop(entry)) {
         event.preventDefault();
@@ -20,31 +19,22 @@ export function Modal({ title, children, onClose, footer, className = '' }) {
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    const first = getFocusableElements(dialogRef.current)[0];
-    first?.focus({ preventScroll: true });
+    getFocusableElements(dialogRef.current)[0]?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      removeLayer();
+      layers.remove(entry);
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
 
   const onDialogKeyDown = (event) => {
-    const next = tabWrapTarget(event, getFocusableElements(dialogRef.current), document.activeElement);
-    next?.focus();
+    const target = tabWrapTarget(event, getFocusableElements(dialogRef.current), document.activeElement);
+    target?.focus();
   };
 
   return (
     <div className="dialog-backdrop">
-      <section
-        ref={dialogRef}
-        className={`dialog-card ${className}`.trim()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={onDialogKeyDown}
-        tabIndex={-1}
-      >
+      <section ref={dialogRef} className={`dialog-card ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onDialogKeyDown} tabIndex={-1}>
         <header className="dialog-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close dialog">×</button>
