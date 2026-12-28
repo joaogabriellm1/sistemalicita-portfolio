@@ -1,0 +1,11 @@
+{
+  "name": "accessible-dialog-portfolio-sample",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}
